@@ -1,0 +1,142 @@
+<view class="page">
+  <view class="nav" style="padding-top:{{statusBar}}px;height:{{navH}}px;padding-right:{{capsuleW}}px">
+    <view class="back" hover-class="back-hover" bindtap="leave">
+      <view class="chev left"></view>
+    </view>
+    <view class="nav-title">
+      <block wx:if="{{phase === 'playing'}}">第 <text class="turn">{{turn}}</text> 回合</block>
+      <block wx:else>等待开局</block>
+    </view>
+    <view wx:if="{{!online}}" class="offline">重连中</view>
+  </view>
+
+  <!-- 等待室 -->
+  <view wx:if="{{phase === 'room'}}" class="room">
+    <scroll-view class="room-body" scroll-y enhanced show-scrollbar="{{false}}">
+      <view class="ticket">
+        <view class="ticket-label">房间号</view>
+        <view class="digits">
+          <view class="digit" wx:for="{{codeDigits}}" wx:key="index">{{item}}</view>
+        </view>
+        <button class="btn-outline invite" hover-class="button-hover" open-type="share">邀请微信好友</button>
+      </view>
+
+      <view class="section-head">
+        <text>地图设置</text>
+        <text wx:if="{{!isHost}}" class="muted">由房主调整</text>
+      </view>
+      <view class="settings">
+        <view class="set-row">
+          <view class="set-top">
+            <text>地图大小</text>
+            <view class="set-right">
+              <view wx:if="{{isHost}}" class="auto {{mapView.auto ? 'on' : ''}}" bindtap="setAutoSize">按人数自动</view>
+              <text class="set-val">{{mapView.sizeText}}</text>
+            </view>
+          </view>
+          <slider wx:if="{{isHost}}" class="slider" min="12" max="40" step="1" value="{{mapView.size}}"
+            activeColor="#f2b84b" backgroundColor="#2a3440" block-size="22" block-color="#f2b84b"
+            data-key="size" bindchanging="onSetting" bindchange="onSettingDone" />
+        </view>
+        <view class="set-row">
+          <view class="set-top">
+            <text>山脉密度</text>
+            <text class="set-val">{{mapView.mountains}}%</text>
+          </view>
+          <slider wx:if="{{isHost}}" class="slider" min="0" max="40" step="1" value="{{mapView.mountains}}"
+            activeColor="#f2b84b" backgroundColor="#2a3440" block-size="22" block-color="#f2b84b"
+            data-key="mountains" bindchanging="onSetting" bindchange="onSettingDone" />
+        </view>
+        <view class="set-row">
+          <view class="set-top">
+            <text>城市密度</text>
+            <text class="set-val">{{mapView.cities}}% · 约 {{mapView.cityCount}} 座</text>
+          </view>
+          <slider wx:if="{{isHost}}" class="slider" min="0" max="10" step="1" value="{{mapView.cities}}"
+            activeColor="#f2b84b" backgroundColor="#2a3440" block-size="22" block-color="#f2b84b"
+            data-key="cities" bindchanging="onSetting" bindchange="onSettingDone" />
+        </view>
+      </view>
+
+      <view class="section-head">
+        <text>玩家</text>
+        <text class="muted">{{players.length}} / 8</text>
+      </view>
+      <view class="slots">
+        <view wx:for="{{slots}}" wx:key="index" class="slot {{item.empty ? 'empty' : ''}} {{item.me ? 'me' : ''}}">
+          <block wx:if="{{!item.empty}}">
+            <view class="avatar" style="background:{{item.color}}">{{item.initial}}</view>
+            <view class="slot-info">
+              <view class="slot-name">{{item.name}}</view>
+              <view class="slot-tags">
+                <text wx:if="{{item.host}}" class="tag gold">房主</text>
+                <text wx:if="{{item.me}}" class="tag">你</text>
+                <text wx:if="{{!item.connected}}" class="tag warn">掉线</text>
+              </view>
+            </view>
+            <view wx:if="{{isHost && item.bot}}" class="kick" hover-class="button-hover" data-pid="{{item.pid}}" catchtap="removeBot">移除</view>
+          </block>
+          <view wx:elif="{{item.addable}}" class="add-bot" hover-class="button-hover" bindtap="addBot">+ 添加电脑</view>
+          <text wx:else class="muted">等待加入</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="room-foot">
+      <button wx:if="{{isHost}}" class="btn-gold" hover-class="button-hover" bindtap="start">开始游戏</button>
+      <view wx:else class="waiting">等待房主开始</view>
+    </view>
+  </view>
+
+  <!-- 对局 -->
+  <block wx:else>
+    <scroll-view class="scores" scroll-x enhanced show-scrollbar="{{false}}">
+      <view wx:for="{{scores}}" wx:key="color" class="chip {{item.alive ? '' : 'out'}} {{item.me ? 'me' : ''}}">
+        <view class="chip-bar" style="background:{{item.color}}"></view>
+        <view class="chip-body">
+          <view class="chip-name">{{item.name}}</view>
+          <view class="chip-stat">
+            <text class="chip-army">{{item.army}}</text>
+            <text class="chip-land">{{item.land}} 格</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="board-wrap">
+      <canvas type="2d" id="board" class="board" disable-scroll
+        bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchEnd"></canvas>
+      <view wx:if="{{dead && !over}}" class="banner">你已出局，正在观战</view>
+      <view wx:if="{{over}}" class="over">
+        <view class="over-card">
+          <view class="seal {{over.won ? '' : 'dim'}}">{{over.won ? '胜' : '败'}}</view>
+          <view class="over-title">{{over.title}}</view>
+          <view class="over-sub">第 {{turn}} 回合结束</view>
+          <button class="btn-gold over-btn" hover-class="button-hover" bindtap="closeOver">回到房间</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="controls {{dpadLeft ? 'flip' : ''}}">
+      <view class="side">
+        <view class="seg">
+          <view class="seg-item {{half ? '' : 'on'}}" catchtouchstart="setFull">全兵</view>
+          <view class="seg-item {{half ? 'on' : ''}}" catchtouchstart="setHalf">半兵</view>
+        </view>
+        <view class="sel">
+          <text class="sel-label">选中</text>
+          <text class="sel-army">{{selArmy}}</text>
+        </view>
+        <view class="swap" catchtap="swapHands">⇄ 换手</view>
+      </view>
+
+      <view class="dpad">
+        <view class="pad up" hover-class="pad-hover" hover-start-time="0" hover-stay-time="80" data-d="0" catchtouchstart="dir"><view class="chev up"></view></view>
+        <view class="pad right" hover-class="pad-hover" hover-start-time="0" hover-stay-time="80" data-d="1" catchtouchstart="dir"><view class="chev right"></view></view>
+        <view class="pad down" hover-class="pad-hover" hover-start-time="0" hover-stay-time="80" data-d="2" catchtouchstart="dir"><view class="chev down"></view></view>
+        <view class="pad left" hover-class="pad-hover" hover-start-time="0" hover-stay-time="80" data-d="3" catchtouchstart="dir"><view class="chev left"></view></view>
+        <view class="hub"></view>
+      </view>
+    </view>
+  </block>
+</view>

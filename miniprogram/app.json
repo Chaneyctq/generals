@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/game/game"
+  ],
+  "window": {
+    "backgroundColor": "#0b0f14",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#0b0f14",
+    "navigationBarTitleText": "将军争霸",
+    "navigationBarTextStyle": "white"
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

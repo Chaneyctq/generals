@@ -1,0 +1,41 @@
+<view class="wrap">
+  <view class="hero">
+    <view class="seal">将</view>
+    <view class="title">将军争霸</view>
+    <view class="sub">攻下对方王城即获胜 · 2–8 人</view>
+  </view>
+
+  <view class="card">
+    <view class="label">你的昵称</view>
+    <input value="{{name}}" maxlength="12" placeholder="给自己起个名字" placeholder-class="ph" bindinput="onName" />
+    <button class="btn-gold create" hover-class="button-hover" bindtap="create">创建房间</button>
+
+    <view class="divider">
+      <view class="line"></view>
+      <text>或加入好友的房间</text>
+      <view class="line"></view>
+    </view>
+
+    <view class="row">
+      <input class="code" type="number" maxlength="4" value="{{code}}" placeholder="房间号" placeholder-class="ph" bindinput="onCode" />
+      <button class="join" hover-class="button-hover" bindtap="join">加入</button>
+    </view>
+
+    <view class="divider">
+      <view class="line"></view>
+      <text>或和电脑对战</text>
+      <view class="line"></view>
+    </view>
+
+    <view class="row">
+      <button class="bot" hover-class="button-hover" data-level="easy" bindtap="vsBot">简单</button>
+      <button class="bot" hover-class="button-hover" data-level="medium" bindtap="vsBot">中等</button>
+      <button class="bot" hover-class="button-hover" data-level="hard" bindtap="vsBot">困难</button>
+    </view>
+  </view>
+
+  <view class="status">
+    <view class="dot {{online ? 'on' : ''}}"></view>
+    <text>{{online ? '已连接服务器' : '正在连接服务器…'}}</text>
+  </view>
+</view>

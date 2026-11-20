@@ -1,0 +1,91 @@
+page {
+  --bg: #0b0f14;
+  --surface: #151b23;
+  --surface-2: #1e2630;
+  --line: #2a3440;
+  --text: #e8edf2;
+  --muted: #8693a1;
+  --gold: #f2b84b;
+  --gold-ink: #241800;
+  --danger: #ff8a65;
+
+  background-color: var(--bg);
+  /* 淡淡的作战地图网格 */
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 48rpx 48rpx;
+  color: var(--text);
+  font-size: 30rpx;
+  font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  line-height: normal;
+  font-size: 30rpx;
+  border-radius: 20rpx;
+  background: var(--surface-2);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button::after {
+  border: none;
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-weight: 600;
+  height: 100rpx;
+  box-shadow: 0 8rpx 24rpx rgba(242, 184, 75, 0.25);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2rpx solid var(--line);
+  height: 84rpx;
+}
+
+.button-hover {
+  opacity: 0.85;
+}
+
+input {
+  background: var(--surface-2);
+  border: 2rpx solid var(--line);
+  border-radius: 20rpx;
+  padding: 0 28rpx;
+  height: 96rpx;
+  color: var(--text);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* 印章式标志，首页和结算浮层共用 */
+.seal {
+  width: 136rpx;
+  height: 136rpx;
+  border-radius: 28rpx;
+  border: 4rpx solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-size: 76rpx;
+  font-weight: 700;
+  transform: rotate(-6deg);
+  box-shadow: 0 0 0 10rpx rgba(242, 184, 75, 0.08);
+}
+
+.seal.dim {
+  border-color: var(--muted);
+  color: var(--muted);
+  box-shadow: none;
+}
